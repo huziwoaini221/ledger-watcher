@@ -30,15 +30,13 @@ jobs:
 
       - name: Watch latest bundle
         run: |
-          python -m watcher.main watch \
+          python -m watcher.main --cache-dir ./cache watch \
             --remote-url https://huziwoaini221.github.io/ledger-publisher \
-            --date ${{ steps.date.outputs.date }} \
-            --cache-dir ./cache
+            --date ${{ steps.date.outputs.date }}
 
       - name: Check append-only chain
         run: |
-          python -m watcher.main check-chain \
-            --cache-dir ./cache
+          python -m watcher.main --cache-dir ./cache check-chain
 
       - name: Upload verification status
         uses: actions/upload-artifact@v4
@@ -49,8 +47,7 @@ jobs:
       - name: Create verification report
         if: always()
         run: |
-          python -m watcher.main check-chain \
-            --cache-dir ./cache \
+          python -m watcher.main --cache-dir ./cache check-chain \
             --output verification-report.txt
 
       - name: Upload report
