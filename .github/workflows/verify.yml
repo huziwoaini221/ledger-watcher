@@ -31,7 +31,7 @@ jobs:
       - name: Watch latest bundle
         run: |
           python -m watcher.main watch \
-            --remote-url https://your-org.github.io/ledger-publisher \
+            --remote-url https://huziwoaini221.github.io/ledger-publisher \
             --date ${{ steps.date.outputs.date }} \
             --cache-dir ./cache
 
