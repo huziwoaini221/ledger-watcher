@@ -35,7 +35,7 @@ class BundleDownloader:
         Returns:
             Dictionary with bundle metadata
         """
-        bundle_url = f"{self.remote_url}/proofs/{date}/"
+        bundle_url = f"{self.remote_url}/{date}/"
         bundle_dir = self.cache_dir / "proofs" / date
         bundle_dir.mkdir(parents=True, exist_ok=True)
 
