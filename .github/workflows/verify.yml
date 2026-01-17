@@ -1,0 +1,61 @@
+name: Verify Latest Bundle
+
+on:
+  schedule:
+    - cron: '0 2 * * *'  # 每天 02:00 UTC 运行 (publisher 之后 1 小时)
+  workflow_dispatch:      # 支持手动触发
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Get current date
+        id: date
+        run: echo "date=$(date +%Y-%m-%d)" >> $GITHUB_OUTPUT
+
+      - name: Watch latest bundle
+        run: |
+          python -m watcher.main watch \
+            --remote-url https://your-org.github.io/ledger-publisher \
+            --date ${{ steps.date.outputs.date }} \
+            --cache-dir ./cache
+
+      - name: Check append-only chain
+        run: |
+          python -m watcher.main check-chain \
+            --cache-dir ./cache
+
+      - name: Upload verification status
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-status
+          path: cache/status.json
+
+      - name: Create verification report
+        if: always()
+        run: |
+          python -m watcher.main check-chain \
+            --cache-dir ./cache \
+            --output verification-report.txt
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-report
+          path: verification-report.txt
